@@ -1,0 +1,329 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futbol Arena | Kingo Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-pink: #e94560;
+            --neon-purple: #8e44ad;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            z-index: 10;
+        }
+
+        .mode-btn {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+            .mode-btn.active {
+                background: var(--neon-blue);
+                color: var(--bg-dark);
+                box-shadow: 0 0 15px var(--neon-blue);
+                border-color: var(--neon-blue);
+            }
+
+        .game-container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 650px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+            .game-container.active {
+                display: block;
+                animation: slideUp 0.4s ease-out;
+            }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 1.5rem;
+            color: var(--neon-blue);
+            font-size: 1.8rem;
+        }
+        h4 {
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 1.5rem;
+            color: red;
+            font-size: 1.1rem;
+        }
+
+        .slot-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 20px;
+        }
+
+        .slot {
+            background: #334155;
+            width: 140px;
+            height: 140px;
+            border-radius: 20px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #475569;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .slot-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-slot {
+            width: 220px;
+            height: 100px;
+            font-size: 1.3rem;
+        }
+
+        .vs-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-pink);
+            font-weight: 900;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .main-action-btn {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .main-action-btn:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.1);
+            }
+
+        .gemini-btn {
+            background: var(--neon-purple);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            display: none;
+            cursor: pointer;
+            font-weight: 600;
+            animation: fadeIn 0.3s;
+        }
+
+        .spinning {
+            animation: spinBlur 0.1s infinite linear;
+        }
+
+        @keyframes spinBlur {
+            0% {
+                transform: scale(1.02);
+                filter: blur(1px);
+            }
+
+            100% {
+                transform: scale(0.98);
+                filter: blur(3px);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            background: #10b981;
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mode-selector">
+        <button id="btnTeams" class="mode-btn active" onclick="switchMode('teams')">Transfer Zinciri</button>
+        <button id="btnLetters" class="mode-btn" onclick="switchMode('letters')">Harf Avı</button>
+    </div>
+
+    <div id="gameTeams" class="game-container active">
+        <h1>TAKIMLARI EŞLEŞTİR</h1>
+        <h4>Bir oyuncu iki takımda forma giymiş olacak</h4>
+        <div class="slot-area">
+            <div id="t1" class="slot team-slot">TAKIM A</div>
+            <div class="vs-text">VS</div>
+            <div id="t2" class="slot team-slot">TAKIM B</div>
+        </div>
+        <div class="controls">
+            <button class="main-action-btn" onclick="rollTeams()">DÖNDÜR</button>
+            <button id="geminiTeamBtn" class="gemini-btn" onclick="askGemini('teams')">GEMINI'YE SOR</button>
+        </div>
+    </div>
+
+    <div id="gameLetters" class="game-container">
+        <h1>HARF SİMÜLATÖRÜ</h1>
+        <p style="color:#94a3b8; margin-top:-15px; margin-bottom:20px; font-size:0.9rem;">Sıralama fark etmez; biri isim, diğeri soyisim!</p>
+        <div class="slot-area">
+            <div class="slot">
+                <span class="slot-label">HARF 1</span>
+                <span id="l1">?</span>
+            </div>
+            <div class="vs-text">&</div>
+            <div class="slot">
+                <span class="slot-label">HARF 2</span>
+                <span id="l2">?</span>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="main-action-btn" onclick="rollLetters()">HARFLERİ SEÇ</button>
+            <button id="geminiLetterBtn" class="gemini-btn" onclick="askGemini('letters')">GEMINI'YE SOR</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Soru panoya kopyalandı!</div>
+
+    <script>
+        const leagueTeams = ["Galatasaray", "Fenerbahçe", "Beşiktaş", "Trabzonspor", "Samsunspor", "Eyüpspor", "Kasımpaşa", "Göztepe", "Real Madrid", "Barcelona", "Atletico Madrid", "Sevilla", "Man City", "Liverpool", "Arsenal", "Chelsea", "Man United", "Tottenham", "Bayern Münih", "Dortmund", "Leverkusen", "Juventus", "Inter", "Milan", "Napoli", "Roma", "PSG", "Lyon", "Marsilya"];
+        const alphabet = "ABCÇDEFGĞHİIJKLMNOÖPRSŞTUÜVYZ";
+
+        let currentT1 = "", currentT2 = "";
+        let currentL1 = "", currentL2 = "";
+
+        function switchMode(mode) {
+            document.querySelectorAll('.game-container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            if (mode === 'teams') {
+                document.getElementById('gameTeams').classList.add('active');
+                document.getElementById('btnTeams').classList.add('active');
+            } else {
+                document.getElementById('gameLetters').classList.add('active');
+                document.getElementById('btnLetters').classList.add('active');
+            }
+        }
+
+        function rollTeams() {
+            const t1 = document.getElementById('t1'); const t2 = document.getElementById('t2');
+            const gBtn = document.getElementById('geminiTeamBtn');
+            t1.classList.add('spinning'); t2.classList.add('spinning');
+            gBtn.style.display = "none";
+
+            let i = 0;
+            let timer = setInterval(() => {
+                t1.innerText = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+                t2.innerText = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+                if (++i > 15) {
+                    clearInterval(timer);
+                    t1.classList.remove('spinning'); t2.classList.remove('spinning');
+                    currentT1 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+                    currentT2 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+                    while (currentT1 === currentT2) currentT2 = leagueTeams[Math.floor(Math.random() * leagueTeams.length)];
+                    t1.innerText = currentT1; t2.innerText = currentT2;
+                    gBtn.style.display = "block";
+                }
+            }, 60);
+        }
+
+        function rollLetters() {
+            const l1 = document.getElementById('l1'); const l2 = document.getElementById('l2');
+            const gBtn = document.getElementById('geminiLetterBtn');
+            l1.parentElement.classList.add('spinning'); l2.parentElement.classList.add('spinning');
+            gBtn.style.display = "none";
+
+            let i = 0;
+            let timer = setInterval(() => {
+                l1.innerText = alphabet[Math.floor(Math.random() * alphabet.length)];
+                l2.innerText = alphabet[Math.floor(Math.random() * alphabet.length)];
+                if (++i > 15) {
+                    clearInterval(timer);
+                    l1.parentElement.classList.remove('spinning'); l2.parentElement.classList.remove('spinning');
+                    currentL1 = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    currentL2 = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    l1.innerText = currentL1; l2.innerText = currentL2;
+                    gBtn.style.display = "block";
+                }
+            }, 60);
+        }
+
+        function askGemini(type) {
+            let query = "";
+            if (type === 'teams') {
+                query = `${currentT1} ve ${currentT2} takımlarının her ikisinde de oynamış bilindik futbolcuları listeler misin?`;
+            } else {
+                
+                query = `Bir isminin baş harfi "${currentL1}", diğer isminin (veya soyisminin) baş harfi "${currentL2}" olan bilindik futbolcuları listeler misin? (Harflerin sırası fark etmez, örneğin ${currentL1}${currentL2} veya ${currentL2}${currentL1} olabilir)`;
+            }
+
+            navigator.clipboard.writeText(query);
+            const toast = document.getElementById('toast');
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2000);
+            window.open(`https://gemini.google.com/app/c89934c15c470e68?q=Bir%20isminin%20ba%C5%9F%20harfi%20%22G%22,%20di%C4%9Fer%20isminin%20(veya%20soyisminin)%20ba%C5%9F%20harfi%20%22Z%22%20olan%20bilindik%20futbolcular%C4%B1%20listeler%20misin%3F%20(Harflerin%20s%C4%B1ras%C4%B1%20fark%20etmez,%20%C3%B6rne%C4%9Fin%20GZ%20veya%20ZG%20olabilir){encodeURIComponent(query)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
+
+
